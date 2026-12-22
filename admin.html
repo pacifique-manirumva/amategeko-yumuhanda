@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="rw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Amategeko y'Umuhanda</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:12px;color:#222}
+.wrap{max-width:600px;margin:auto}
+.card{background:#fff;padding:16px;border-radius:8px;margin-bottom:15px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+input,textarea,select,button{width:100%;padding:10px;margin:6px 0;border-radius:5px;border:1px solid #ccc;box-sizing:border-box;font-size:14px}
+button{background:#0d6efd;color:#fff;border:none;font-weight:bold;cursor:pointer}
+button:disabled{background:#6c757d}
+label{font-weight:bold;font-size:13px;display:block;margin-top:8px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="login" class="card">
+    <h3>🔒 Injira nka Admin</h3>
+    <input type="password" id="pass" placeholder="Ijambobanga (1234)">
+    <button onclick="login()">Injira</button>
+  </div>
+
+  <div id="panel" class="hide">
+    <div class="card">
+      <h3>⚙️ Hindura Codes & YouTube/TikTok</h3>
+      <label>Code ya Quiz (100 Frw):</label><input id="c-q" placeholder="100">
+      <label>Code ya Video (200 Frw):</label><input id="c-v" placeholder="200">
+      <label>Code ya PDF (500 Frw):</label><input id="c-p" placeholder="500">
+      <label>Code ya VIP Yose (1,000 Frw):</label><input id="c-vip" placeholder="1000">
+      <label>Link ya YouTube Channel:</label><input id="u-yt" placeholder="https://youtube.com@...">
+      <label>Link ya TikTok Channel:</label><input id="u-tt" placeholder="https://tiktok.com@...">
+      <button id="b-cfg" onclick="saveCfg()">Bika Impinduka</button>
+      <p id="s-cfg" style="font-weight:bold"></p>
+    </div>
+
+    <div class="card">
+      <h3>📝 Shyiraho Ikibazo (Quiz & Amasomo)</h3>
+      <label>Ikibazo:</label><textarea id="q-txt" rows="2"></textarea>
+      <label>Ifoto y'ikibazo (Niba ihari):</label><input type="file" id="q-img" accept="image/*">
+      <label>Igisubizo A:</label><input id="q-a">
+      <label>Igisubizo B:</label><input id="q-b">
+      <label>Igisubizo C:</label><input id="q-c">
+      <label>Igisubizo D:</label><input id="q-d">
+      <label>Igisubizo cy'ukuri:</label>
+      <select id="q-ans"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
+      <button id="b-q" onclick="saveQ()">Bika Ikibazo</button>
+      <p id="s-q" style="font-weight:bold"></p>
+    </div>
+
+    <div class="card">
+      <h3>🎬 Shyiraho Ifoto, Video, cyangwa PDF</h3>
+      <label>Umutwe (Title):</label><input id="m-tit">
+      <label>Ibisobanuro:</label><textarea id="m-des" rows="2"></textarea>
+      <label>Ifoto (Bikajya muri Amafoto):</label><input type="file" id="m-img" accept="image/*">
+      <label>Video (Bikajya muri Video):</label><input type="file" id="m-vid" accept="video/*">
+      <label>PDF (Bikajya muri PDF):</label><input type="file" id="m-pdf" accept="application/pdf">
+      <button id="b-m" onclick="saveM()">Bika Ibikoresho</button>
+      <p id="s-m" style="font-weight:bold"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+var db;
+const s = document.createElement('script');
+s.src = 'https://unpkg.' + 'com/@supabase/' + 'supabase-js@2';
+s.onload = async function(){
+  db = window.supabase.createClient('https://mxsqxhccjmxazdxfpkzf.' + 'supabase.co', 'sb_publishable_LDGAXsxbVY6cqDc5OF3q2w_K_ltvHrc');
+  const {data:c} = await db.from('igenamiterere').select('*').eq('id',1).single();
+  if(c){
+    document.getElementById('c-q').value=c.code_quiz||'';
+    document.getElementById('c-v').value=c.code_video||'';
+    document.getElementById('c-p').value=c.code_pdf||'';
+    document.getElementById('c-vip').value=c.code_vip||'';
+    document.getElementById('u-yt').value=c.youtube_url||'';
+    document.getElementById('u-tt').value=c.tiktok_url||'';
+  }
+};
+document.head.appendChild(s);
+
+function login(){
+  if(document.getElementById('pass').value==='1234'){
+    document.getElementById('login').classList.add('hide');
+    document.getElementById('panel').classList.remove('hide');
+  }else alert('Ijambobanga sibyo!');
+}
+
+async function up(file){
+  if(!file)return null;
+  const fn=Date.now()+'_'+file.name.replace(/\s+/g,'_');
+  const {error}=await db.storage.from('amasomo_media').upload(fn,file);
+  if(error)throw error;
+  return db.storage.from('amasomo_media').getPublicUrl(fn).data.publicUrl;
+}
+
+async function saveCfg(){
+  const b=document.getElementById('b-cfg'), st=document.getElementById('s-cfg');
+  b.disabled=true; st.textContent='Biri kubikwa...';
+  const {error}=await db.from('igenamiterere').upsert({
+    id:1,
+    code_quiz:document.getElementById('c-q').value.trim(),
+    code_video:document.getElementById('c-v').value.trim(),
+    code_pdf:document.getElementById('c-p').value.trim(),
+    code_vip:document.getElementById('c-vip').value.trim(),
+    youtube_url:document.getElementById('u-yt').value.trim(),
+    tiktok_url:document.getElementById('u-tt').value.trim()
+  });
+  st.style.color=error?'red':'green';
+  st.textContent=error?'❌ '+error.message:'✅ Byabitswe neza!';
+  b.disabled=false;
+}
+
+async function saveQ(){
+  const b=document.getElementById('b-q'), st=document.getElementById('s-q');
+  b.disabled=true; st.textContent='Biri kubikwa...';
+  try{
+    const img=await up(document.getElementById('q-img').files[0]);
+    const {error}=await db.from('ibibazo').insert([{
+      ikibazo:document.getElementById('q-txt').value,
+      ifoto_url:img,
+      igisubizo_a:document.getElementById('q-a').value,
+      igisubizo_b:document.getElementById('q-b').value,
+      igisubizo_c:document.getElementById('q-c').value,
+      igisubizo_d:document.getElementById('q-d').value,
+      igisubizo_cyukuri:document.getElementById('q-ans').value
+    }]);
+    if(error)throw error;
+    st.style.color='green'; st.textContent='✅ Ikibazo cyabitswe!';
+  }catch(e){ st.style.color='red'; st.textContent='❌ '+e.message; }
+  b.disabled=false;
+}
+
+async function saveM(){
+  const b=document.getElementById('b-m'), st=document.getElementById('s-m');
+  b.disabled=true; st.textContent='Biri koherezwa...';
+  try{
+    const img=await up(document.getElementById('m-img').files[0]);
+    const vid=await up(document.getElementById('m-vid').files[0]);
+    const pdf=await up(document.getElementById('m-pdf').files[0]);
+    const {error}=await db.from('amasomo').insert([{
+      umutwe:document.getElementById('m-tit').value,
+      ibisobanuro:document.getElementById('m-des').value,
+      ifoto_url:img, video_url:vid, pdf_url:pdf
+    }]);
+    if(error)throw error;
+    st.style.color='green'; st.textContent='✅ Byabitswe neza!';
+  }catch(e){ st.style.color='red'; st.textContent='❌ '+e.message; }
+  b.disabled=false;
+}
+</script>
+</body>
+</html>
