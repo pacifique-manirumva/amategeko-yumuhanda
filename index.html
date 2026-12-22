@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="rw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amategeko y'Umuhanda</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#f4f6f8;color:#222}
+header{background:#0d6efd;color:#fff;padding:12px;text-align:center}
+.soc{display:flex;justify-content:center;gap:10px;margin-top:8px}
+.sbtn{padding:6px 12px;border-radius:20px;text-decoration:none;color:#fff;font-weight:bold;font-size:13px}
+.yt{background:#FF0000}.tt{background:#000;border:1px solid #25F4EE}
+nav{display:flex;overflow-x:auto;background:#052c65;padding:5px 5px 0;gap:4px}
+nav button{flex:1;min-width:80px;padding:10px 5px;border:none;background:#084298;color:#cfe2ff;font-weight:bold;font-size:13px;cursor:pointer;border-radius:6px 6px 0 0}
+nav button.active{background:#f4f6f8;color:#0d6efd;border-top:4px solid #ffc107}
+.wrap{max-width:750px;margin:12px auto;padding:0 12px}
+.ban{background:#e7f1ff;border-left:5px solid #0d6efd;color:#052c65;padding:10px;margin-bottom:12px;font-weight:bold;font-size:14px}
+.card{background:#fff;padding:14px;border-radius:8px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.pay{background:#fff3cd;border:1px solid #ffc107;padding:12px;border-radius:8px;margin-bottom:12px;text-align:center}
+.red{color:#dc3545;font-weight:bold}
+.opt{padding:8px;margin:4px 0;background:#f8f9fa;border:1px solid #e9ecef;border-radius:4px}
+.btn{display:inline-block;margin:4px 2px;padding:8px 12px;color:#fff;text-decoration:none;border-radius:5px;font-weight:bold;border:none;cursor:pointer;font-size:13px}
+.wa{background:#25D366}.pdf{background:#198754}.blue{background:#0d6efd}
+.qbtn{display:block;width:100%;text-align:left;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:5px;background:#fff;cursor:pointer}
+.qbtn.sel{background:#cfe2ff;border-color:#0d6efd;font-weight:bold}
+.sub{width:100%;padding:12px;background:#0d6efd;color:#fff;border:none;border-radius:6px;font-size:16px;font-weight:bold;cursor:pointer}
+input{padding:8px;border:1px solid #ccc;border-radius:5px;width:45%;font-size:13px}
+img,video{max-width:100%;border-radius:6px;margin-top:8px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h3 style="margin:0">🚦 Amategeko y'Umuhanda</h3>
+  <div class="soc">
+    <a id="lyt" class="sbtn yt" href="https://youtube.com" target="_blank">▶️ YouTube</a>
+    <a id="ltt" class="sbtn tt" href="https://tiktok.com" target="_blank">🎵 TikTok</a>
+  </div>
+</header>
+<nav>
+  <button id="t-q" class="active" onclick="tab('q')">✓ 📝 Quiz</button>
+  <button id="t-a" onclick="tab('a')">📚 Amasomo</button>
+  <button id="t-f" onclick="tab('f')">🖼️ Amafoto</button>
+  <button id="t-v" onclick="tab('v')">🎬 Video</button>
+  <button id="t-p" onclick="tab('p')">📄 PDF</button>
+</nav>
+<div class="wrap">
+  <div id="ind" class="ban">✓ URI MU KIZAMINI (QUIZ)</div>
+  <div class="pay">
+    <b>🌟 VIP Yose (1,000 Frw) - MoMo: 0790889293 / 0727366155</b><br>
+    <a class="btn wa" href="https://wa.me" target="_blank">💬 Saba Code ya VIP</a>
+    <div style="margin-top:6px"><input id="cvip" placeholder="Code ya VIP..."><button class="btn blue" onclick="chkVip()">Fungura VIP</button></div>
+  </div>
+  <div id="s-q">
+    <div id="qlock" class="pay hide">
+      <b>🔒 Inshuro y'ubuntu yarangiye!</b><br>Ishyura <b>100 Frw</b> kuri MoMo (0790889293).<br>
+      <a class="btn wa" href="https://wa.me" target="_blank">💬 Saba Code (100F)</a>
+      <div style="margin-top:6px"><input id="cq" placeholder="Code ya Quiz..."><button class="btn blue" onclick="chkQ()">Emeza</button></div>
+    </div>
+    <div id="qarea"><div id="qlist"><p>Tegereza...</p></div><button class="sub" onclick="grade()">Kosora Ikizamini</button><div id="qres" class="card hide" style="text-align:center;margin-top:10px"></div></div>
+  </div>
+  <div id="s-a" class="hide"></div>
+  <div id="s-f" class="hide"></div>
+  <div id="s-v" class="hide"></div>
+  <div id="s-p" class="hide"></div>
+</div>
+<script>
+var db, CFG = {code_quiz:'100',code_video:'200',code_pdf:'500',code_vip:'1000'}, vOk=false, pOk=false, vip=false, qOk=true, ans={}, QD=[], MD=[];
+const s = document.createElement('script');
+s.src = 'https://' + 'https://unpkg.com';
+s.onload = async function(){
+  db = window.supabase.createClient('https://' + 'mxsqxhccjmxazdxpkzf.supabase.co', 'sb_publishable_LDGAXsxbVY6cqDc5OF3q2w_K_ltvHrc');
+  const {data:c} = await db.from('igenamiterere').select('*').eq('id',1).single();
+  if(c){ CFG=c; if(c.youtube_url)document.getElementById('lyt').href=c.youtube_url; if(c.tiktok_url)document.getElementById('ltt').href=c.tiktok_url; }
+  const {data:q} = await db.from('ibibazo').select('*').order('id',{ascending:true}); QD=q||[];
+  const {data:m} = await db.from('amasomo').select('*').order('created_at',{ascending:false}); MD=m||[];
+  all();
+};
+document.head.appendChild(s);
+
+function chkVip(){ if(document.getElementById('cvip').value.trim()===CFG.code_vip){vip=vOk=pOk=qOk=true;alert('🌟 VIP yafunguwe!');all();}else alert('❌ Code siyo!'); }
+function chkQ(){ if(document.getElementById('cq').value.trim()===CFG.code_quiz){qOk=true;drawQ();}else alert('❌ Code siyo!'); }
+function chkV(){ if(document.getElementById('cv').value.trim()===CFG.code_video){vOk=true;drawV();}else alert('❌ Code siyo!'); }
+function chkP(){ if(document.getElementById('cp').value.trim()===CFG.code_pdf){pOk=true;drawP();}else alert('❌ Code siyo!'); }
+function tab(t){
+  const T={q:'📝 Quiz',a:'📚 Amasomo',f:'🖼️ Amafoto',v:'🎬 Video',p:'📄 PDF'};
+  const M={q:'✓ URI MU KIZAMINI (QUIZ)',a:'✓ URI MU MASOMO (Igisubizo gitukura)',f:'✓ URI MU MAFOTO',v:'✓ URI MURI VIDEO',p:'✓ URI MURI PDF'};
+  for(let k in T){ document.getElementById('s-'+k).classList.toggle('hide',k!==t); const b=document.getElementById('t-'+k); b.classList.toggle('active',k===t); b.textContent=(k===t?'✓ ':'')+T[k]; }
+  document.getElementById('ind').textContent=M[t]; all();
+}
+function all(){ drawQ(); drawA(); drawF(); drawV(); drawP(); }
+function drawA(){
+  const b=document.getElementById('s-a');
+  b.innerHTML=QD.length?QD.map((x,i)=>{const c=(x.igisubizo_cyukuri||'').trim().toUpperCase();return `<div class="card"><b>${i+1}. ${x.ikibazo||''}</b>${x.ifoto_url?`<br><img src="${x.ifoto_url}">`:''}${['A','B','C','D'].map(k=>{const tx=x['igisubizo_'+k.toLowerCase()];return tx?`<div class="opt ${c===k?'red':''}">${k}) ${tx} ${c===k?'✓':''}</div>`:''}).join('')}</div>`}).join(''):'<div class="card">Nta masomo arahari.</div>';
+}
+function drawF(){
+  const l=MD.filter(x=>x.ifoto_url);
+  document.getElementById('s-f').innerHTML=l.length?l.map(x=>`<div class="card"><b>🖼️ ${x.umutwe||''}</b><p>${x.ibisobanuro||''}</p><img src="${x.ifoto_url}"></div>`).join(''):'<div class="card">Nta mafoto arahari.</div>';
+}
+function drawV(){
+  const b=document.getElementById('s-v');
+  if(!vOk&&!vip){b.innerHTML=`<div class="pay"><b>🔒 Video zirafunze (200 Frw)</b><br><a class="btn wa" href="https://wa.me" target="_blank">💬 Saba Code (200F)</a><br><div style="margin-top:6px"><input id="cv" placeholder="Code Video..."><button class="btn blue" onclick="chkV()">Fungura</button></div></div>`;}
+  else{const l=MD.filter(x=>x.video_url);b.innerHTML=l.length?l.map(x=>`<div class="card"><b>🎬 ${x.umutwe||''}</b><p>${x.ibisobanuro||''}</p><video controls src="${x.video_url}"></video></div>`).join(''):'<div class="card">Nta video zirahari.</div>';}
+}
+function drawP(){
+  const b=document.getElementById('s-p');
+  if(!pOk&&!vip){b.innerHTML=`<div class="pay"><b>🔒 PDF zirafunze (500 Frw)</b><br><a class="btn wa" href="https://wa.me" target="_blank">💬 Saba Code (500F)</a><br><div style="margin-top:6px"><input id="cp" placeholder="Code PDF..."><button class="btn blue" onclick="chkP()">Fungura</button></div></div>`;}
+  else{const l=MD.filter(x=>x.pdf_url);b.innerHTML=l.length?l.map(x=>`<div class="card"><b>📄 ${x.umutwe||''}</b><p>${x.ibisobanuro||''}</p><a class="btn pdf" href="${x.pdf_url}" target="_blank">📄 Fungura PDF</a></div>`).join(''):'<div class="card">Nta PDF zirahari.</div>';}
+}
+function drawQ(){
+  const ok=qOk||vip; document.getElementById('qlock').classList.toggle('hide',ok); document.getElementById('qarea').classList.toggle('hide',!ok);
+  if(ok){ans={};document.getElementById('qres').classList.add('hide');document.getElementById('qlist').innerHTML=QD.length?QD.map((x,i)=>`<div class="card"><b>${i+1}. ${x.ikibazo||''}</b>${x.ifoto_url?`<br><img src="${x.ifoto_url}">`:''}${['A','B','C','D'].map(k=>{const tx=x['igisubizo_'+k.toLowerCase()];return tx?`<button class="qbtn" onclick="sel(${i},'${k}',this)">${k}) ${tx}</button>`:''}).join('')}<div id="fb-${i}" style="font-weight:bold;margin-top:5px"></div></div>`).join(''):'<div class="card">Nta bibazo bya Quiz birahari.</div>';}
+}
+function sel(i,k,b){ans[i]=k;b.parentElement.querySelectorAll('.qbtn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');}
+function grade(){
+  let sc=0;QD.forEach((x,i)=>{const f=document.getElementById('fb-'+i),c=(x.igisubizo_cyukuri||'').trim().toUpperCase();if(ans[i]===c){sc++;f.style.color='green';f.textContent='✅ Nibyo!';}else{f.style.color='red';f.textContent='❌ Sibyo ('+c+')';}});
+  const r=document.getElementById('qres');r.classList.remove('hide');r.innerHTML=`<h3>Amanota: ${sc}/${QD.length}</h3><button class="btn blue" onclick="drawQ()">🔄 Ongera ukore</button>`;if(!vip)qOk=false;
+}
+</script>
+</body>
+</html>
