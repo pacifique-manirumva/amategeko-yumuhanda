@@ -57,7 +57,7 @@ img,video{max-width:100%;border-radius:6px;margin-top:8px}
       <a class="btn wa" href="https://wa.me" target="_blank">💬 Saba Code (100F)</a>
       <div style="margin-top:6px"><input id="cq" placeholder="Code ya Quiz..."><button class="btn blue" onclick="chkQ()">Emeza</button></div>
     </div>
-    <div id="qarea"><div id="qlist"><p>Tegereza...</p></div><button class="sub" onclick="grade()">Kosora Ikizamini</button><div id="qres" class="card hide" style="text-align:center;margin-top:10px"></div></div>
+    <div id="qarea"><div id="qlist"><p>Tegereza...</p></div><button id="bsub" class="sub" onclick="grade()">Kosora Ikizamini</button><div id="qres" class="card hide" style="text-align:center;margin-top:10px"></div></div>
   </div>
   <div id="s-a" class="hide"></div>
   <div id="s-f" class="hide"></div>
@@ -67,9 +67,9 @@ img,video{max-width:100%;border-radius:6px;margin-top:8px}
 <script>
 var db, CFG = {code_quiz:'100',code_video:'200',code_pdf:'500',code_vip:'1000'}, vOk=false, pOk=false, vip=false, qOk=true, ans={}, QD=[], MD=[];
 const s = document.createElement('script');
-s.src = 'https://' + 'https://unpkg.com';
+s.src = 'https://unpkg.' + 'com/@supabase/' + 'supabase-js@2';
 s.onload = async function(){
-  db = window.supabase.createClient('https://' + 'mxsqxhccjmxazdxpkzf.supabase.co', 'sb_publishable_LDGAXsxbVY6cqDc5OF3q2w_K_ltvHrc');
+  db = window.supabase.createClient('https://mxsqxhccjmxazdxfpkzf.' + 'supabase.co', 'sb_publishable_LDGAXsxbVY6cqDc5OF3q2w_K_ltvHrc');
   const {data:c} = await db.from('igenamiterere').select('*').eq('id',1).single();
   if(c){ CFG=c; if(c.youtube_url)document.getElementById('lyt').href=c.youtube_url; if(c.tiktok_url)document.getElementById('ltt').href=c.tiktok_url; }
   const {data:q} = await db.from('ibibazo').select('*').order('id',{ascending:true}); QD=q||[];
@@ -109,10 +109,15 @@ function drawP(){
 }
 function drawQ(){
   const ok=qOk||vip; document.getElementById('qlock').classList.toggle('hide',ok); document.getElementById('qarea').classList.toggle('hide',!ok);
-  if(ok){ans={};document.getElementById('qres').classList.add('hide');document.getElementById('qlist').innerHTML=QD.length?QD.map((x,i)=>`<div class="card"><b>${i+1}. ${x.ikibazo||''}</b>${x.ifoto_url?`<br><img src="${x.ifoto_url}">`:''}${['A','B','C','D'].map(k=>{const tx=x['igisubizo_'+k.toLowerCase()];return tx?`<button class="qbtn" onclick="sel(${i},'${k}',this)">${k}) ${tx}</button>`:''}).join('')}<div id="fb-${i}" style="font-weight:bold;margin-top:5px"></div></div>`).join(''):'<div class="card">Nta bibazo bya Quiz birahari.</div>';}
+  if(ok){
+    ans={}; document.getElementById('qres').classList.add('hide'); document.getElementById('bsub').classList.remove('hide');
+    if(!QD.length){ document.getElementById('qlist').innerHTML='<div class="card">Nta bibazo bya Quiz birahari.</div>'; return; }
+    document.getElementById('qlist').innerHTML=QD.map((x,i)=>`<div class="card"><b>${i+1}. ${x.ikibazo||''}</b>${x.ifoto_url?`<br><img src="${x.ifoto_url}">`:''}${['A','B','C','D'].map(k=>{const tx=x['igisubizo_'+k.toLowerCase()];return tx?`<button class="qbtn" onclick="sel(${i},'${k}',this)">${k}) ${tx}</button>`:''}).join('')}<div id="fb-${i}" style="font-weight:bold;margin-top:5px"></div></div>`).join('');
+  }
 }
 function sel(i,k,b){ans[i]=k;b.parentElement.querySelectorAll('.qbtn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');}
 function grade(){
+  document.getElementById('bsub').classList.add('hide');
   let sc=0;QD.forEach((x,i)=>{const f=document.getElementById('fb-'+i),c=(x.igisubizo_cyukuri||'').trim().toUpperCase();if(ans[i]===c){sc++;f.style.color='green';f.textContent='✅ Nibyo!';}else{f.style.color='red';f.textContent='❌ Sibyo ('+c+')';}});
   const r=document.getElementById('qres');r.classList.remove('hide');r.innerHTML=`<h3>Amanota: ${sc}/${QD.length}</h3><button class="btn blue" onclick="drawQ()">🔄 Ongera ukore</button>`;if(!vip)qOk=false;
 }
