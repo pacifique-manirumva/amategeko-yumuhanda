@@ -47,7 +47,7 @@ function lock(t,k){
   b.onclick=function(){
     var v=i.value.trim();if(cfg.code_vip&&v===cfg.code_vip)unl={q:1,v:1,p:1};
     else if({q:cfg.code_quiz,v:cfg.code_video,p:cfg.code_pdf}[k]===v)unl[k]=1;else return alert("Code siyo!");
-    localStorage.setItem("pv_u",JSON.stringify(unl));render();
+    localStorage.setItem("pv_u",JSON.stringify(unl));render();media();
   };
   c.appendChild(b);return c;
 }
