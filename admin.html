@@ -68,7 +68,7 @@ var db;
 const s = document.createElement('script');
 s.src = 'https://unpkg.' + 'com/@supabase/' + 'supabase-js@2';
 s.onload = async function(){
-  db = window.supabase.createClient('https://mxsqxhccjmxazdxfpkzf.' + 'supabase.co', 'sb_publishable_LDGAXsxbVY6cqDc5OF3q2w_K_ltvHrc');
+  db = window.supabase.createClient('https://guqpbdjntswebhgnjpzg.' + 'supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd1cXBiZGpudHN3ZWJoZ25qcHpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NjQ1NTUsImV4cCI6MjExMzQ0MDU1NX0.XuXrGUCRK01rE3GFhGz5O8Oow3x7jyWxFOOuF2nArGI');
   const {data:c} = await db.from('igenamiterere').select('*').eq('id',1).single();
   if(c){
     document.getElementById('c-q').value=c.code_quiz||'';
