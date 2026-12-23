@@ -1,187 +1,122 @@
 <!DOCTYPE html>
 <html lang="rw">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Amategeko y'Umuhanda - Rwanda</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amategeko y'Umuhanda</title>
 <style>
-body{font-family:Arial,sans-serif;background:#f0f2f5;margin:0;padding:0;color:#222}
-header{background:#0d6efd;color:#fff;padding:15px;text-align:center}
-header h1{margin:0;font-size:20px}
-.nav{display:flex;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.1);position:sticky;top:0;z-index:10}
-.nav button{flex:1;padding:12px 5px;border:none;background:none;font-weight:bold;font-size:14px;cursor:pointer;border-bottom:3px solid transparent;color:#555}
-.nav button.active{color:#0d6efd;border-bottom-color:#0d6efd}
-.wrap{max-width:650px;margin:15px auto;padding:0 12px}
-.card{background:#fff;padding:15px;border-radius:8px;margin-bottom:15px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+body{font-family:sans-serif;background:#f0f2f5;margin:0}
+header{background:#0d6efd;color:#fff;padding:12px;text-align:center}
+.nav{display:flex;background:#fff;position:sticky;top:0;box-shadow:0 2px 4px #0001}
+.nav button{flex:1;padding:11px 2px;border:0;background:0;font-weight:bold;font-size:12px;color:#555}
+.nav .act{color:#0d6efd;border-bottom:3px solid #0d6efd}
+.wrap{max-width:600px;margin:10px auto;padding:0 10px}
+.card{background:#fff;padding:14px;border-radius:8px;margin-bottom:10px;box-shadow:0 1px 3px #0001}
 .hide{display:none}
-.opt{display:block;width:100%;text-align:left;padding:10px;margin:6px 0;border:1px solid #ddd;border-radius:6px;background:#f9f9f9;cursor:pointer;font-size:14px}
-.opt.correct{background:#d1e7dd;border-color:#0f5132;color:#0f5132;font-weight:bold}
-.opt.wrong{background:#f8d7da;border-color:#842029;color:#842029}
-.media-img{max-width:100%;border-radius:6px;margin:8px 0;display:block}
-video{width:100%;border-radius:6px;margin-top:8px}
-.btn{display:inline-block;padding:10px 15px;background:#0d6efd;color:#fff;text-decoration:none;border-radius:5px;border:none;font-weight:bold;cursor:pointer;font-size:14px;margin-top:5px}
-.social{display:flex;gap:10px;justify-content:center;margin-top:10px}
-.social a{padding:8px 14px;border-radius:5px;color:#fff;text-decoration:none;font-weight:bold;font-size:13px}
-.yt{background:#ff0000}
-.tt{background:#000000}
-.lock-box{text-align:center;padding:20px}
-.lock-box input{padding:10px;width:70%;max-width:220px;border:1px solid #ccc;border-radius:5px;font-size:15px;text-align:center}
+.opt{display:block;width:100%;text-align:left;padding:9px;margin:5px 0;border:1px solid #ddd;border-radius:6px;background:#f9f9f9}
+.sel{background:#cfe2ff;border-color:#0d6efd;font-weight:bold}
+.ok{background:#d1e7dd;border-color:#0f5132;color:#0f5132;font-weight:bold}
+img,video{max-width:100%;border-radius:6px;margin-top:8px;display:block}
+.btn{padding:9px 14px;background:#0d6efd;color:#fff;text-decoration:none;border-radius:5px;border:0;font-weight:bold;display:inline-block;margin-top:5px}
+.momo{background:#fff3cd;color:#664d03;padding:8px;border-radius:5px;margin:8px 0;font-size:13px;font-weight:bold}
+.qbar{display:flex;justify-content:space-between;background:#e9ecef;padding:8px;border-radius:5px;margin-bottom:8px;font-weight:bold}
 </style>
 </head>
 <body>
-
-<header>
-  <h1>🚦 Amategeko y'Umuhanda (Provisoire)</h1>
-  <div class="social">
-    <a id="link-yt" href="#" target="_blank" class="yt hide">▶ YouTube</a>
-    <a id="link-tt" href="#" target="_blank" class="tt hide">🎵 TikTok</a>
-  </div>
-</header>
-
+<header><b>🚦 Amategeko y'Umuhanda</b></header>
 <div class="nav">
-  <button id="t-quiz" class="active" onclick="tab('quiz')">📝 Quiz</button>
-  <button id="t-img" onclick="tab('img')">🖼️ Amafoto</button>
-  <button id="t-vid" onclick="tab('vid')">🎬 Video</button>
-  <button id="t-pdf" onclick="tab('pdf')">📄 PDF</button>
+  <button id="t-s" class="act" onclick="go('s')">📚 Amasomo</button>
+  <button id="t-q" onclick="go('q')">⏱️ Ikizamini</button>
+  <button id="t-i" onclick="go('i')">🖼️ Amafoto</button>
+  <button id="t-v" onclick="go('v')">🎬 Video</button>
+  <button id="t-p" onclick="go('p')">📄 PDF</button>
 </div>
-
 <div class="wrap">
-  <div id="sec-quiz"></div>
-  <div id="sec-img" class="hide"></div>
-  <div id="sec-vid" class="hide"></div>
-  <div id="sec-pdf" class="hide"></div>
+  <div id="sec-s"></div><div id="sec-q" class="hide"></div>
+  <div id="sec-i" class="hide"></div><div id="sec-v" class="hide"></div><div id="sec-p" class="hide"></div>
 </div>
-
 <script>
-var db, cfg = {};
-var unlocked = JSON.parse(localStorage.getItem('provisoire_unlocked') || '{"quiz":false,"vid":false,"pdf":false}');
-
-const s = document.createElement('script');
-s.src = 'https://unpkg.' + 'com/@supabase/' + 'supabase-js@2';
-s.onload = async function(){
-  db = window.supabase.createClient('https://guqpbdjntswebhgnjpzg.' + 'supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd1cXBiZGpudHN3ZWJoZ25qcHpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NjQ1NTUsImV4cCI6MjExMzQ0MDU1NX0.XuXrGUCRK01rE3GFhGz5O8Oow3x7jyWxFOOuF2nArGI');
-  
-  const {data:c} = await db.from('igenamiterere').select('*').eq('id',1).single();
-  if(c){
-    cfg = c;
-    if(c.youtube_url){ const y=document.getElementById('link-yt'); y.href=c.youtube_url; y.classList.remove('hide'); }
-    if(c.tiktok_url){ const t=document.getElementById('link-tt'); t.href=c.tiktok_url; t.classList.remove('hide'); }
+var db,cfg={},momo="",qs=[],qi=0,ans={},tmr,sec=1200;
+var unl=JSON.parse(localStorage.getItem("pv_u")||'{"q":0,"v":0,"p":0}');
+function go(k){["s","q","i","v","p"].forEach(function(x){document.getElementById("sec-"+x).classList.toggle("hide",x!==k);document.getElementById("t-"+x).classList.toggle("act",x===k);});}
+function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;}
+function lock(t,k){
+  var c=mk("div","card");c.style.textAlign="center";c.appendChild(mk("h3","",t));
+  if(momo)c.appendChild(mk("div","momo","📱 MoMo: "+momo));
+  var i=mk("input");i.placeholder="Andika code...";i.style.padding="8px";c.appendChild(i);c.appendChild(mk("br"));
+  var b=mk("button","btn","Fungura");
+  b.onclick=function(){
+    var v=i.value.trim();if(cfg.code_vip&&v===cfg.code_vip)unl={q:1,v:1,p:1};
+    else if({q:cfg.code_quiz,v:cfg.code_video,p:cfg.code_pdf}[k]===v)unl[k]=1;else return alert("Code siyo!");
+    localStorage.setItem("pv_u",JSON.stringify(unl));render();
+  };
+  c.appendChild(b);return c;
+}
+function render(){
+  var bs=document.getElementById("sec-s");bs.innerHTML="";
+  if(!qs.length)bs.appendChild(mk("div","card","Nta masomo arahari."));
+  for(var i=0;i<qs.length;i++){
+    if(i>=3&&!unl.q&&cfg.code_quiz){bs.appendChild(lock("🔒 Fungura ibibazo "+(qs.length-3)+" bisigaye","q"));break;}
+    var q=qs[i],c=mk("div","card");c.appendChild(mk("b","",(i+1)+". "+q.ikibazo));
+    if(q.ifoto_url){var m=mk("img");m.src=q.ifoto_url;c.appendChild(m);}
+    ["A","B","C","D"].forEach(function(o){var tx=q["igisubizo_"+o.toLowerCase()];if(tx){var ok=o===q.igisubizo_cyukuri;c.appendChild(mk("div","opt"+(ok?" ok":""),o+". "+tx+(ok?" ✅":"")));}});
+    bs.appendChild(c);
   }
-  loadQuiz();
-  loadMedia();
+  qHome();
+}
+function qHome(){
+  var bq=document.getElementById("sec-q");bq.innerHTML="";
+  if(!qs.length)return bq.appendChild(mk("div","card","Nta bibazo birahari."));
+  var n=(!unl.q&&cfg.code_quiz)?Math.min(3,qs.length):qs.length,c=mk("div","card");c.style.textAlign="center";
+  c.appendChild(mk("h3","","⏱️ Ikizamini ("+n+" ibibazo | 20 min)"));
+  var b=mk("button","btn","▶️ Tangira");
+  b.onclick=function(){qi=0;ans={};sec=1200;clearInterval(tmr);tmr=setInterval(function(){sec--;var e=document.getElementById("qt");if(e)e.textContent=Math.floor(sec/60)+":"+(sec%60<10?"0":"")+(sec%60);if(sec<=0)endQ();},1000);showQ();};
+  c.appendChild(b);bq.appendChild(c);
+}
+function showQ(){
+  var bq=document.getElementById("sec-q");bq.innerHTML="";
+  var l=(!unl.q&&cfg.code_quiz)?qs.slice(0,3):qs,q=l[qi],c=mk("div","card"),bar=mk("div","qbar");
+  bar.appendChild(mk("span","",(qi+1)+"/"+l.length));var ts=mk("span","",Math.floor(sec/60)+":"+(sec%60<10?"0":"")+(sec%60));ts.id="qt";bar.appendChild(ts);c.appendChild(bar);
+  c.appendChild(mk("b","",q.ikibazo));
+  if(q.ifoto_url){var m=mk("img");m.src=q.ifoto_url;c.appendChild(m);}
+  ["A","B","C","D"].forEach(function(o){var tx=q["igisubizo_"+o.toLowerCase()];if(tx){var b=mk("button","opt"+(ans[q.id]===o?" sel":""),o+". "+tx);b.onclick=function(){ans[q.id]=o;showQ();};c.appendChild(b);}});
+  if(qi>0){var p=mk("button","btn","⬅️ Ibanziriza");p.style.marginRight="10px";p.onclick=function(){qi--;showQ();};c.appendChild(p);}
+  var nx=mk("button","btn",qi<l.length-1?"Ikurikira ➡️":"✅ Soza");nx.onclick=qi<l.length-1?function(){qi++;showQ();}:endQ;c.appendChild(nx);
+  bq.appendChild(c);
+}
+function endQ(){
+  clearInterval(tmr);var bq=document.getElementById("sec-q");bq.innerHTML="";
+  var l=(!unl.q&&cfg.code_quiz)?qs.slice(0,3):qs,sc=0,top=mk("div","card");top.style.textAlign="center";bq.appendChild(top);
+  l.forEach(function(q,i){
+    var ok=ans[q.id]===q.igisubizo_cyukuri;if(ok)sc++;
+    var rc=mk("div","card");rc.appendChild(mk("b","",(i+1)+". "+q.ikibazo));
+    var u=mk("div","","Wahisemo: "+(ans[q.id]||"-")+" | Ukuri: "+q.igisubizo_cyukuri+(ok?" ✅":" ❌"));u.style.color=ok?"green":"red";rc.appendChild(u);bq.appendChild(rc);
+  });
+  top.appendChild(mk("h3","","Amanota: "+sc+"/"+l.length+(sc>=Math.ceil(l.length*0.6)?" 🎉 Watsinze!":" 😔 Ongera ugerageze")));
+  var rb=mk("button","btn","🔄 Ongera");rb.onclick=qHome;top.appendChild(rb);
+}
+async function media(){
+  var r=await db.from("amasomo").select("*").order("id",{ascending:false});var it=r.data||[];
+  var im=it.filter(function(x){return x.ifoto_url;}),vd=it.filter(function(x){return x.video_url;}),pd=it.filter(function(x){return x.pdf_url;});
+  var bi=document.getElementById("sec-i");bi.innerHTML="";if(!im.length)bi.appendChild(mk("div","card","Nta mafoto."));
+  im.forEach(function(x){var c=mk("div","card");c.appendChild(mk("b","",x.umutwe||""));var m=mk("img");m.src=x.ifoto_url;c.appendChild(m);bi.appendChild(c);});
+  var bv=document.getElementById("sec-v");bv.innerHTML="";
+  if(!unl.v&&cfg.code_video&&vd.length)bv.appendChild(lock("🔒 Fungura Video ("+vd.length+")","v"));
+  else if(!vd.length)bv.appendChild(mk("div","card","Nta video."));
+  else vd.forEach(function(x){var c=mk("div","card");c.appendChild(mk("b","",x.umutwe||""));var v=mk("video");v.controls=1;v.src=x.video_url;c.appendChild(v);bv.appendChild(c);});
+  var bp=document.getElementById("sec-p");bp.innerHTML="";
+  if(!unl.p&&cfg.code_pdf&&pd.length)bp.appendChild(lock("🔒 Fungura PDF ("+pd.length+")","p"));
+  else if(!pd.length)bp.appendChild(mk("div","card","Nta PDF."));
+  else pd.forEach(function(x){var c=mk("div","card");c.appendChild(mk("b","",x.umutwe||""));var a=mk("a","btn","📄 Fungura PDF");a.href=x.pdf_url;a.target="_blank";c.appendChild(a);bp.appendChild(c);});
+}
+var s=document.createElement("script");s.src="https://unpkg."+"com/@supabase/"+"supabase-js@2";
+s.onload=async function(){
+  db=supabase.createClient("https://guqpbdjntswebhgnjpzg."+"supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd1cXBiZGpudHN3ZWJoZ25qcHpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NjQ1NTUsImV4cCI6MjExMzQ0MDU1NX0.XuXrGUCRK01rE3GFhGz5O8Oow3x7jyWxFOOuF2nArGI");
+  var c=await db.from("igenamiterere").select("*").eq("id",1).single();
+  if(c.data){cfg=c.data;if(cfg.tiktok_url&&cfg.tiktok_url.includes("||MOMO:"))momo=cfg.tiktok_url.split("||MOMO:")[1];}
+  var q=await db.from("ibibazo").select("*").order("id",{ascending:true});qs=q.data||[];
+  render();media();
 };
 document.head.appendChild(s);
-
-function tab(name){
-  ['quiz','img','vid','pdf'].forEach(k=>{
-    document.getElementById('sec-'+k).classList.toggle('hide', k!==name);
-    document.getElementById('t-'+k).classList.toggle('active', k===name);
-  });
-}
-
-function checkCode(type, inputId){
-  const val = document.getElementById(inputId).value.trim();
-  if(!val) return alert('Andika code!');
-  if(cfg.code_vip && val === cfg.code_vip){
-    unlocked = {quiz:true, vid:true, pdf:true};
-    localStorage.setItem('provisoire_unlocked', JSON.stringify(unlocked));
-    alert('✅ VIP Code yemewe! Ibice byose birafungutse.');
-    loadQuiz(); loadMedia();
-    return;
-  }
-  const map = {quiz: cfg.code_quiz, vid: cfg.code_video, pdf: cfg.code_pdf};
-  if(map[type] && val === map[type]){
-    unlocked[type] = true;
-    localStorage.setItem('provisoire_unlocked', JSON.stringify(unlocked));
-    alert('✅ Code yemewe!');
-    if(type==='quiz') loadQuiz(); else loadMedia();
-  } else {
-    alert('❌ Code wanditse siyo!');
-  }
-}
-
-async function loadQuiz(){
-  const box = document.getElementById('sec-quiz');
-  const {data:qs, error} = await db.from('ibibazo').select('*').order('id', {ascending:true});
-  if(error){ box.innerHTML = '<div class="card">❌ Ikibazo: '+error.message+'</div>'; return; }
-  if(!qs || qs.length === 0){ box.innerHTML = '<div class="card">Nta bibazo bya Quiz birahari.</div>'; return; }
-
-  let html = '';
-  qs.forEach((q, idx) => {
-    if(idx >= 3 && !unlocked.quiz && cfg.code_quiz){
-      if(idx === 3){
-        html += `<div class="card lock-box">
-          <h3>🔒 Fungura ibindi bibazo (${qs.length - 3} bisigaye)</h3>
-          <p>Shyiramo code ya Quiz (100 Frw) cyangwa VIP (1,000 Frw):</p>
-          <input id="in-quiz" placeholder="Andika code...">
-          <button class="btn" onclick="checkCode('quiz','in-quiz')">Fungura</button>
-        </div>`;
-      }
-      return;
-    }
-    html += `<div class="card">
-      <strong>Ikibazo ${idx+1}:</strong> ${q.ikibazo}
-      ${q.ifoto_url ? `<img src="${q.ifoto_url}" class="media-img">` : ''}
-      ${['A','B','C','D'].map(opt => {
-        const txt = q['igisubizo_'+opt.toLowerCase()];
-        if(!txt) return '';
-        return `<button class="opt" onclick="ans(this,'${opt}','${q.igisubizo_cyukuri}')">${opt}. ${txt}</button>`;
-      }).join('')}
-    </div>`;
-  });
-  box.innerHTML = html;
-}
-
-function ans(btn, chosen, right){
-  const parent = btn.parentElement;
-  parent.querySelectorAll('.opt').forEach(b => b.disabled = true);
-  if(chosen === right){
-    btn.classList.add('correct');
-  } else {
-    btn.classList.add('wrong');
-    parent.querySelectorAll('.opt').forEach(b => {
-      if(b.textContent.startsWith(right + '.')) b.classList.add('correct');
-    });
-  }
-}
-
-async function loadMedia(){
-  const {data:items, error} = await db.from('amasomo').select('*').order('id', {ascending:false});
-  if(error) return;
-  const imgs = (items||[]).filter(i => i.ifoto_url);
-  const vids = (items||[]).filter(i => i.video_url);
-  const pdfs = (items||[]).filter(i => i.pdf_url);
-
-  document.getElementById('sec-img').innerHTML = imgs.length ? imgs.map(i => `
-    <div class="card"><h3>${i.umutwe||''}</h3><p>${i.ibisobanuro||''}</p><img src="${i.ifoto_url}" class="media-img"></div>
-  `).join('') : '<div class="card">Nta mafoto arahari.</div>';
-
-  if(!unlocked.vid && cfg.code_video && vids.length){
-    document.getElementById('sec-vid').innerHTML = `<div class="card lock-box">
-      <h3>🔒 Fungura Amavidewo (${vids.length})</h3>
-      <p>Shyiramo code ya Video (200 Frw) cyangwa VIP (1,000 Frw):</p>
-      <input id="in-vid" placeholder="Andika code...">
-      <button class="btn" onclick="checkCode('vid','in-vid')">Fungura</button>
-    </div>`;
-  } else {
-    document.getElementById('sec-vid').innerHTML = vids.length ? vids.map(v => `
-      <div class="card"><h3>${v.umutwe||''}</h3><p>${v.ibisobanuro||''}</p><video controls src="${v.video_url}"></video></div>
-    `).join('') : '<div class="card">Nta mavidewo arahari.</div>';
-  }
-
-  if(!unlocked.pdf && cfg.code_pdf && pdfs.length){
-    document.getElementById('sec-pdf').innerHTML = `<div class="card lock-box">
-      <h3>🔒 Fungura Ibitabo bya PDF (${pdfs.length})</h3>
-      <p>Shyiramo code ya PDF (500 Frw) cyangwa VIP (1,000 Frw):</p>
-      <input id="in-pdf" placeholder="Andika code...">
-      <button class="btn" onclick="checkCode('pdf','in-pdf')">Fungura</button>
-    </div>`;
-  } else {
-    document.getElementById('sec-pdf').innerHTML = pdfs.length ? pdfs.map(p => `
-      <div class="card"><h3>${p.umutwe||''}</h3><p>${p.ibisobanuro||''}</p><a href="${p.pdf_url}" target="_blank" class="btn">📄 Fungura / Kuramo PDF</a></div>
-    `).join('') : '<div class="card">Nta nyandiko za PDF zirahari.</div>';
-  }
-}
 </script>
 </body>
 </html>
